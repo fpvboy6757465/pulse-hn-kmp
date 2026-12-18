@@ -50,17 +50,17 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Bg = Color(0xFF05060F)
-private val Panel = Color(0xFF0B1024)
-private val Panel2 = Color(0xFF111634)
-private val Ink = Color(0xFFEEF2FF)
-private val Muted = Color(0xFF9AA4C7)
-private val Line = Color(0x33A0AFFF)
-private val Cyan = Color(0xFF7DE9FF)
-private val Violet = Color(0xFF9B8CFF)
-private val Mint = Color(0xFF6FE3B6)
-private val Gold = Color(0xFFFFCC66)
-private val Pink = Color(0xFFFF8AAC)
+private val Bg = Color(0xFF16181C)
+private val Panel = Color(0xFF1E2127)
+private val Panel2 = Color(0xFF262A31)
+private val Ink = Color(0xFFEDEFF3)
+private val Muted = Color(0xFF8E96A3)
+private val Line = Color(0x33EDEFF3)
+private val Cyan = Color(0xFFFF7A45)
+private val Violet = Color(0xFFFFB27A)
+private val Mint = Color(0xFF8FD6AB)
+private val Gold = Color(0xFFFFC46B)
+private val Pink = Color(0xFFFFAB8A)
 
 private val PulseColors = darkColorScheme(
     primary = Color.White,
@@ -220,7 +220,7 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF0A1026), Bg, Color(0xFF070919)))),
+                .background(Brush.verticalGradient(listOf(Color(0xFF1A1C21), Bg, Color(0xFF121417)))),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -365,14 +365,14 @@ private fun FeedContent(
 
             if (state.notice != null) {
                 Surface(
-                    color = Color(0x14FFCC66),
+                    color = Color(0x14FF7A45),
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color(0x47FFCC66)),
+                    border = BorderStroke(1.dp, Color(0x47FF8A45)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         state.notice,
-                        color = Color(0xFFFFE1A6),
+                        color = Color(0xFFFFE4C2),
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     )
@@ -600,7 +600,7 @@ private fun WhiteButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.White,
             contentColor = Bg,
-            disabledContainerColor = Color(0xFF2A3350),
+            disabledContainerColor = Color(0xFF2A2E35),
             disabledContentColor = Muted,
         ),
         contentPadding = PaddingValues(
