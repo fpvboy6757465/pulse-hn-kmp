@@ -39,7 +39,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -142,9 +141,9 @@ fun App() {
                 val targetIds = loaded.ids.take(PAGE_SIZE)
                 val resolved = repository.resolveItems(targetIds, force)
                 val notice = when {
-                    resolved.usedStale -> "Нет связи с Hacker News — показаны сохранённые данные."
+                    resolved.usedStale -> "Нет связи с Hacker News: показаны сохранённые данные."
                     resolved.failedIds.isNotEmpty() -> failedStoriesNotice(resolved.failedIds.size)
-                    loaded.stale -> "Не удалось обновить ленту — показаны сохранённые данные."
+                    loaded.stale -> "Не удалось обновить ленту: показаны сохранённые данные."
                     else -> null
                 }
                 state = FeedUiState(
@@ -192,7 +191,7 @@ fun App() {
                             if (currentView.value == activeFeed) {
                                 val merged = state.stories + resolved.items.associateBy { it.id }
                                 val notice = when {
-                                    resolved.usedStale -> "Нет связи с Hacker News — показаны сохранённые данные."
+                                    resolved.usedStale -> "Нет связи с Hacker News: показаны сохранённые данные."
                                     resolved.failedIds.isNotEmpty() -> failedStoriesNotice(resolved.failedIds.size)
                                     else -> state.notice
                                 }
@@ -220,7 +219,7 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF1A1C21), Bg, Color(0xFF121417)))),
+                .background(Bg),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -241,25 +240,14 @@ fun App() {
                         Text("Hacker News reader", color = Muted, fontSize = 11.sp)
                     }
                     Text(
-                        "KMP · ${platformName()}",
+                        "KMP, ${platformName()}",
                         color = Cyan,
                         fontSize = 11.sp,
                         fontFamily = labelFont,
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    listOf(View.TOP, View.NEW, View.BEST, View.BOOKMARKS).forEach { item ->
-                        ChoiceChip(
-                            text = if (item == View.BOOKMARKS && bookmarks.isNotEmpty()) "${item.label} · ${bookmarks.size}" else item.label,
-                            selected = view == item,
-                        ) { view = item }
-                    }
-                }
+                ViewTabs(view = view, bookmarksCount = bookmarks.size) { view = it }
 
                 if (view == View.BOOKMARKS) {
                     BookmarksContent(
@@ -281,7 +269,7 @@ fun App() {
                 }
 
                 Text(
-                    "Pulse KMP · Hacker News API · кэш 5 минут · закладки локально",
+                    "Pulse KMP, Hacker News API, кэш 5 минут, закладки локально",
                     color = Muted,
                     fontSize = 10.sp,
                     fontFamily = labelFont,
@@ -315,7 +303,7 @@ private fun FeedContent(
                             Modifier.fillMaxWidth().height(64.dp).background(Panel2, RoundedCornerShape(12.dp)),
                         )
                     }
-                    Text("Слушаем сигнал Hacker News…", color = Muted, fontSize = 12.sp)
+                    Text("Загружаем ленту…", color = Muted, fontSize = 12.sp)
                 }
             }
         }
@@ -422,14 +410,14 @@ private fun FeedContent(
                             onClick = onLoadMore,
                         )
                         Text(
-                            "Страница ${state.page} · всего в ленте ${state.ids.size} историй",
+                            "Страница ${state.page}, всего в ленте ${state.ids.size} историй",
                             color = Muted,
                             fontSize = 10.sp,
                             fontFamily = labelFont,
                         )
                     } else {
                         Text(
-                            "∎ Вы дошли до конца ленты — ${state.ids.size} историй",
+                            "Вы дошли до конца ленты: ${state.ids.size} историй",
                             color = Muted,
                             fontSize = 11.sp,
                         )
@@ -452,7 +440,7 @@ private fun BookmarksContent(
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Закладок пока нет", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Нажмите «В закладки» на любой истории — она сохранится локально и будет доступна даже без сети.",
+                    "Нажмите «В закладки» на любой истории: она сохранится локально и будет доступна даже без сети.",
                     color = Muted,
                     fontSize = 12.sp,
                 )
@@ -505,7 +493,7 @@ private fun StoryCard(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    rank.toString().padStart(2, '0'),
+                    rank.toString(),
                     color = Cyan,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -518,23 +506,15 @@ private fun StoryCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        Text(
+                            story.domain ?: "обсуждение на HN",
+                            color = if (story.domain != null) Cyan else Muted,
+                            fontSize = 11.sp,
+                            fontFamily = labelFont,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
-                        ) {
-                            Box(
-                                Modifier.size(6.dp).background(if (story.domain != null) Cyan else Gold, RoundedCornerShape(999.dp)),
-                            )
-                            Text(
-                                story.domain ?: "обсуждение на HN",
-                                color = if (story.domain != null) Cyan else Gold,
-                                fontSize = 11.sp,
-                                fontFamily = labelFont,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        )
                         Text(timeAgo(story.time, now), color = Muted, fontSize = 11.sp)
                     }
                     Text(
@@ -552,7 +532,7 @@ private fun StoryCard(
                         Text("▲ ${formatNumber(story.score)}", color = Gold, fontSize = 11.sp, fontFamily = labelFont)
                         Text("by ${story.by}", color = Muted, fontSize = 11.sp)
                         Text(
-                            "💬 ${formatNumber(story.comments)}",
+                            "${formatNumber(story.comments)} комм.",
                             color = Violet,
                             fontSize = 11.sp,
                             fontFamily = labelFont,
@@ -566,11 +546,27 @@ private fun StoryCard(
                 horizontalArrangement = Arrangement.End,
             ) {
                 if (bookmarked) {
-                    WhiteButton("★ В закладках", small = true) { onToggleBookmark(story) }
+                    WhiteButton("В закладках", small = true) { onToggleBookmark(story) }
                 } else {
-                    GhostButton("☆ В закладки", small = true) { onToggleBookmark(story) }
+                    GhostButton("В закладки", small = true) { onToggleBookmark(story) }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ViewTabs(view: View, bookmarksCount: Int, onSelect: (View) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(View.TOP, View.NEW, View.BEST, View.BOOKMARKS).forEach { item ->
+            ChoiceChip(
+                text = if (item == View.BOOKMARKS && bookmarksCount > 0) "${item.label}, $bookmarksCount" else item.label,
+                selected = view == item,
+            ) { onSelect(item) }
         }
     }
 }

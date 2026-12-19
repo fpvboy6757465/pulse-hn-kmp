@@ -86,7 +86,7 @@ compose.desktop {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
             packageName = "Pulse"
             packageVersion = "1.0.0"
-            description = "Pulse — клиент Hacker News с кэшем и закладками"
+            description = "Pulse: клиент Hacker News с кэшем и закладками"
             vendor = "fpv boy"
         }
     }
